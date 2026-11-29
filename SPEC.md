@@ -67,7 +67,8 @@ Storage is per device/browser. No server, no account, no tracking.
 - Original exact colours/radii: the APK couldn't be fully decompiled, so layout and colours are a faithful reinterpretation from strings/resources, not a pixel copy.
 
 ## Changelog
-- v2 (sw `overlap-v2`): timeline replaces dial; long-press reorder; export/import settings; max locations 6 → 10.
+- v3 (sw `overlap-v3`): max locations 6 → 10.
+- v2 (sw `overlap-v2`): timeline replaces dial; long-press reorder; export/import settings.
 - v1: first web rebuild (dial).
 
 ## Ideas / backlog (discussed with Anja)

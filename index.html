@@ -208,7 +208,7 @@ header .title{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font
    ============================================================ */
 
 // ---------- config ----------
-const MAX_CITIES = 6;
+const MAX_CITIES = 10;
 const SNAP_MIN = 15;            // timeline drag snaps to 15 min
 const OVERLAP_STEP_MIN = 15;    // resolution for overlap search
 const DAYLIGHT_START_MIN = 6*60, DAYLIGHT_END_MIN = 18*60;
@@ -387,7 +387,7 @@ function renderList(){
     const add = document.createElement("button"); add.className="addrow"; add.innerHTML=`<svg class="i"><use href="#i-plus"/></svg> Add location`;
     add.onclick = showAdd; listEl.appendChild(add);
   }
-  document.getElementById("foot").textContent = (state.cities.length>=MAX_CITIES ? "Up to 6 locations · " : "") + "Tap: options · Hold & drag: reorder · Swipe left: remove";
+  document.getElementById("foot").textContent = (state.cities.length>=MAX_CITIES ? `Up to ${MAX_CITIES} locations · ` : "") + "Tap: options · Hold & drag: reorder · Swipe left: remove";
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
 
@@ -623,7 +623,7 @@ function zoneList(){
   return allZones;
 }
 function showAdd(){
-  if(state.cities.length>=MAX_CITIES){ toast("Up to 6 locations"); return; }
+  if(state.cities.length>=MAX_CITIES){ toast(`Up to ${MAX_CITIES} locations`); return; }
   openSheet(`<h3>Add location</h3><div class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="City or time zone" autocomplete="off" autocorrect="off" spellcheck="false"></div><div class="sbody" id="results"></div>`);
   const q = document.getElementById("q"), res = document.getElementById("results");
   function draw(){
