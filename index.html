@@ -19,14 +19,14 @@
 @font-face{font-family:Mono;src:url(fonts/mono_medium.woff2) format("woff2");font-weight:500}
 
 :root{
-  --trk-night:rgba(255,255,255,.04); --trk-day:rgba(255,255,255,.10);
+  --trk-night:rgba(255,255,255,.03); --trk-day:rgba(255,255,255,.13);
   --bg:#0d0f14; --bg2:#151821; --glass:rgba(255,255,255,.06); --glass-hi:rgba(255,255,255,.10);
   --line:rgba(255,255,255,.10); --text:#eef0f5; --dim:rgba(238,240,245,.55); --faint:rgba(238,240,245,.28);
   --green:#5fe3a1; --night:rgba(0,0,0,.35); --day:rgba(255,214,120,.07); --danger:#ff6b6b;
   --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
 }
 :root[data-theme=light]{
-  --trk-night:rgba(20,30,60,.05); --trk-day:rgba(20,30,60,.11);
+  --trk-night:rgba(20,30,60,.035); --trk-day:rgba(20,30,60,.13);
   --bg:#eef0f4; --bg2:#ffffff; --glass:rgba(255,255,255,.65); --glass-hi:rgba(255,255,255,.9);
   --line:rgba(10,14,25,.10); --text:#141823; --dim:rgba(20,24,35,.58); --faint:rgba(20,24,35,.30);
   --green:#17a864; --night:rgba(20,30,60,.07); --day:rgba(255,190,60,.12);
@@ -56,7 +56,7 @@ header .title{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font
 .dialctl{display:flex;justify-content:center;gap:10px}
 .pill{height:36px;padding:0 14px;border-radius:18px;display:inline-flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);font-size:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .pill svg.i{width:16px;height:16px}
-.pill.hidden{visibility:hidden}
+.pill.hidden{display:none}
 .pill:active{transform:scale(.96)}
 
 /* timeline */
@@ -65,6 +65,15 @@ header .title{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font
 .tl .ts{position:absolute;top:0;bottom:0}
 .tl .day{background:var(--trk-day)}
 .tl .work{background:var(--c);border-radius:3px;opacity:.92}
+.tl .usual{border:1.5px dashed var(--c);border-radius:3px;opacity:.75}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:10.5px;color:var(--dim);margin:8px 4px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:9px;border-radius:2px}
+.legend .lw{background:var(--dim)}
+.legend .lu{border:1.5px dashed var(--dim)}
+.legend .ld{background:var(--trk-day);outline:1px solid var(--line)}
+.legend .ln{background:var(--trk-night);outline:1px solid var(--line)}
+.legend .lo{border:1.5px solid var(--green);background:color-mix(in srgb,var(--green) 16%,transparent)}
 .tl .grid{position:absolute;top:0;bottom:0;width:1px;background:var(--bg);opacity:.55}
 .tl .ov{position:absolute;top:-4px;bottom:-4px;border:1.5px solid var(--green);border-radius:5px;background:color-mix(in srgb,var(--green) 16%,transparent);pointer-events:none}
 .tl .nowm{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--dim);margin-left:-.75px}
@@ -146,8 +155,8 @@ header .title{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font
 .note{font-size:11.5px;color:var(--dim);line-height:1.5;margin:6px 2px 10px}
 
 /* toast */
-.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 20px);transform:translate(-50%,140%);background:var(--text);color:var(--bg);padding:10px 12px 10px 16px;border-radius:14px;display:flex;align-items:center;gap:14px;font-size:13px;transition:transform .25s;z-index:20;max-width:92vw}
-.toast.on{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 20px);transform:translate(-50%,calc(100% + 60px + var(--safe-b)));visibility:hidden;background:var(--text);color:var(--bg);padding:10px 12px 10px 16px;border-radius:14px;display:flex;align-items:center;gap:14px;font-size:13px;transition:transform .25s,visibility 0s .25s;z-index:20;max-width:92vw}
+.toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .25s,visibility 0s}
 .toast button{font-weight:500;text-decoration:underline}
 </style>
 </head>
@@ -280,7 +289,10 @@ function offsetMin(zone, ms){ const p = parts(zone, ms); const asUTC = Date.UTC(
 function startOfDay(zone, ms){ const p = parts(zone, ms); let guess = ms - p.min*60000 - (ms%60000); const p2 = parts(zone, guess); if(p2.min!==0) guess -= p2.min*60000; return guess; }
 function hoursFor(c){ return c.hours || {start:state.work.start, end:state.work.end}; }
 function isWeekend(wd){ return wd==="Sat" || wd==="Sun"; }
-function atWork(c, ms){
+function weekendNow(c, ms){ return state.work.weekdaysOnly && isWeekend(parts(c.zone, ms).wd); }
+// inside working-hour window, ignoring the weekday rule (used for the dashed "usual hours" outline)
+function inHours(c, ms){ return atWork(c, ms, true); }
+function atWork(c, ms, ignoreWeekday){
   const p = parts(c.zone, ms), h = hoursFor(c);
   let inWin, workday = p.wd;
   if(h.start <= h.end){ inWin = p.min >= h.start && p.min < h.end; }
@@ -290,7 +302,7 @@ function atWork(c, ms){
     else inWin = false;
   }
   if(!inWin) return false;
-  if(state.work.weekdaysOnly && isWeekend(workday)) return false;
+  if(!ignoreWeekday && state.work.weekdaysOnly && isWeekend(workday)) return false;
   return true;
 }
 function countAtWork(ms){ return state.cities.filter(c=>atWork(c,ms)).length; }
@@ -356,6 +368,7 @@ function renderList(){
   const ovHTML = runs(dayStart, allAtWork).map(([a,b])=>`<div class="ov" style="left:${pct(a)};width:${pct(b-a)}"></div>`).join("");
   const grid = [360,720,1080].map(m=>`<div class="grid" style="left:${pct(m)}"></div>`).join("");
   listEl.innerHTML = "";
+  let anyUsual = false;
   state.cities.forEach((c,i)=>{
     const p = parts(c.zone, vms), f = fmtTime(p.min), ph = phaseOf(c, vms), isHome = i===state.home;
     const diff = offsetMin(c.zone, vms) - hOff;
@@ -364,15 +377,19 @@ function renderList(){
     const sub = isHome ? `Home · ${ph==="WORK"?'<span class="work">at work</span>':fmtMin(h.start)+"–"+fmtMin(h.end)}` : `${fmtDiff(diff)}${ph==="WORK"?' · <span class="work">at work</span>':""}`;
     const day = runs(dayStart, ms=>isDaylight(c,ms)).map(([a,b])=>`<div class="ts day" style="left:${pct(a)};width:${pct(b-a)}"></div>`).join("");
     const work = runs(dayStart, ms=>atWork(c,ms)).map(([a,b])=>`<div class="ts work" style="left:${pct(a)};width:${pct(b-a)}"></div>`).join("");
+    const usualRuns = state.work.weekdaysOnly ? runs(dayStart, ms=>inHours(c,ms) && !atWork(c,ms)) : [];
+    if(usualRuns.length) anyUsual = true;
+    const usual = usualRuns.map(([a,b])=>`<div class="ts usual" style="left:${pct(a)};width:${pct(b-a)}"></div>`).join("");
+    const wkTag = weekendNow(c, vms) ? " · weekend" : "";
     const wrap = document.createElement("div"); wrap.className="rowwrap"; wrap.dataset.i=i;
     wrap.innerHTML = `<div class="rowdel"><svg class="i"><use href="#i-trash"/></svg></div>
       <div class="row ${isHome?"home":""}" style="--c:${c.color}">
         <div class="rtop">
           <span class="dot"></span>
-          <div class="rmain"><div class="rname">${esc(c.name)} <svg class="i"><use href="#${PHASE_ICON[ph]}"/></svg>${isHome?'<svg class="i"><use href="#i-home"/></svg>':""}</div><div class="rsub">${sub}</div></div>
+          <div class="rmain"><div class="rname">${esc(c.name)} <svg class="i"><use href="#${PHASE_ICON[ph]}"/></svg>${isHome?'<svg class="i"><use href="#i-home"/></svg>':""}</div><div class="rsub">${sub}${wkTag}</div></div>
           <div class="rtime"><div><span class="t pix">${f.t}</span>${f.ap?`<span class="ap">${f.ap}</span>`:""}</div><span class="chip ${dayDiff?"":"off"}">${dayDiff ? p.wd+" · "+dayDiff : p.wd}</span></div>
         </div>
-        <div class="tlhit"><div class="tl">${day}${work}${grid}${ovHTML}${offsetMs!==0&&nowSameDay?`<div class="nowm" style="left:${pct(nowMin)}"></div>`:""}<div class="sel" style="left:${pct(selMin)}"></div></div></div>
+        <div class="tlhit"><div class="tl">${day}${grid}${usual}${work}${ovHTML}${offsetMs!==0&&nowSameDay?`<div class="nowm" style="left:${pct(nowMin)}"></div>`:""}<div class="sel" style="left:${pct(selMin)}"></div></div></div>
       </div>`;
     listEl.appendChild(wrap);
     attachRowGestures(wrap, i);
@@ -381,6 +398,9 @@ function renderList(){
   const axis = document.createElement("div"); axis.className="axis";
   axis.innerHTML = ax.map((t,k)=>`<span style="left:${k*25}%">${t}</span>`).join("");
   listEl.appendChild(axis);
+  const lg = document.createElement("div"); lg.className="legend";
+  lg.innerHTML = `<span><i class="lw"></i>work hours</span>${anyUsual?'<span><i class="lu"></i>usual hours (weekend)</span>':""}<span><i class="ld"></i>daylight</span><span><i class="ln"></i>night</span><span><i class="lo"></i>everyone at work</span>`;
+  listEl.appendChild(lg);
   const cap = document.createElement("div"); cap.className="axcap"; cap.textContent = `${H.name} time · drag a bar to change the time`;
   listEl.appendChild(cap);
   if(state.cities.length < MAX_CITIES){
@@ -656,6 +676,7 @@ function renderCenter(){
   document.getElementById("cSub").textContent = dayTxt;
   const n = countAtWork(vms), tot = state.cities.length, cnt = document.getElementById("cCnt");
   cnt.textContent = n===tot ? (tot===1?"at work":`all ${tot} at work`) : `${n} of ${tot} at work`;
+  if(n===0 && state.work.weekdaysOnly && state.cities.every(c=>weekendNow(c,vms))) cnt.textContent = "weekend · no working hours";
   cnt.className = "cnt" + (n===0?" none":"");
   document.getElementById("btnReset").classList.toggle("hidden", offsetMs===0);
 }

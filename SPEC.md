@@ -9,7 +9,9 @@ A world clock that answers one question: **when are all my locations at work at 
 - Up to **10 locations** (was 6 in v1). One is **Home**; the timeline and "ahead/behind" are relative to Home.
 - **Timeline** (replaced the original round dial in v2 for readability):
   - Every city row has a 24-hour bar. All bars use the **Home day (00–24 Home time)**, so columns line up and you read straight down.
-  - Bar layers: dark = night, lighter = local daylight 06–18, city colour = that city's working hours (handles DST, weekends, hours past midnight).
+  - Bar layers: dark = night, lighter = local daylight 06–18, city colour = that city's working hours (handles DST, weekends, hours past midnight). Guide lines at 06/12/18 sit behind the colour.
+  - Weekends (when Mon–Fri only is on): usual hours shown as a **dashed outline** in the city colour; row subtitle adds "· weekend"; top says "weekend · no working hours" when every location is in its weekend.
+  - Legend under the axis explains the layers ("usual hours (weekend)" only appears when relevant).
   - **Green frame** (repeated on every bar) = overlap: every location at work.
   - **White line** = selected time; dashed line = now (only while scrubbing on the same day).
   - Drag horizontally on any bar to scrub; snaps to 15 min; within ~7 min of now snaps back to live. Axis below the list: 00/06/12/18/24 (or 12a/6a/12p/6p).
@@ -44,7 +46,7 @@ Storage is per device/browser. No server, no account, no tracking.
 |---|---|
 | `parts(zone, ms)` | Local date/time pieces via `Intl.DateTimeFormat` (cached per zone) |
 | `offsetMin(zone, ms)` | UTC offset in minutes at that instant (DST-correct) |
-| `atWork(city, ms)` | Within hours + weekday rule, incl. past-midnight shifts |
+| `atWork(city, ms, ignoreWeekday)` / `inHours()` / `weekendNow()` | Within hours (+ weekday rule unless ignored), incl. past-midnight shifts |
 | `runs(dayStart, pred)` | 15-min slots across Home's day → bar segments |
 | `renderList()` | Rows + timeline bars + axis |
 | `startScrub()` | Horizontal drag on a bar → selected time |
@@ -67,6 +69,7 @@ Storage is per device/browser. No server, no account, no tracking.
 - Original exact colours/radii: the APK couldn't be fully decompiled, so layout and colours are a faithful reinterpretation from strings/resources, not a pixel copy.
 
 ## Changelog
+- v4 (sw `overlap-v4`): UI fixes — Undo toast fully hidden, Next overlap centred, weekend outline + label, legend, stronger day/night contrast, guide lines behind work colour.
 - v3 (sw `overlap-v3`): max locations 6 → 10.
 - v2 (sw `overlap-v2`): timeline replaces dial; long-press reorder; export/import settings.
 - v1: first web rebuild (dial).

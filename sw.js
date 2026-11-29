@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever you change any file so phones pick up the update.
-const VERSION = "overlap-v3";
+const VERSION = "overlap-v4";
 const FILES = ["./", "index.html", "manifest.json", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/bitcount_regular.woff2", "fonts/bitcount_medium.woff2", "fonts/mono_regular.woff2", "fonts/mono_medium.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
