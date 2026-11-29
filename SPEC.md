@@ -6,21 +6,24 @@ Read this file first before changing anything. Everything lives in `index.html` 
 ## What it does
 A world clock that answers one question: **when are all my locations at work at the same time?**
 
-- Up to **6 locations**. One is **Home**; the dial and "ahead/behind" are relative to Home.
-- **24-hour dial** (Home time). Midnight top, 6 right, noon bottom, 18 left.
-  - Light/dark wedge = daylight 06:00–18:00 vs night.
-  - One thin coloured ring per location = that location's working hours, mapped onto Home's day (handles DST, weekends, hours past midnight).
-  - **Green band** = overlap: every location at work.
-  - Coloured dots on the outer edge = each other location's own clock position.
-  - **Knob** (Home colour, shows Home's 3-letter code) = selected time. Drag it round the ring (or tap the ring) to scrub; snaps to 15 min. Dashed trail shows offset from now.
-- Centre: selected Home time, weekday + "X h later/earlier" when scrubbing, "N of M at work".
+- Up to **10 locations** (was 6 in v1). One is **Home**; the timeline and "ahead/behind" are relative to Home.
+- **Timeline** (replaced the original round dial in v2 for readability):
+  - Every city row has a 24-hour bar. All bars use the **Home day (00–24 Home time)**, so columns line up and you read straight down.
+  - Bar layers: dark = night, lighter = local daylight 06–18, city colour = that city's working hours (handles DST, weekends, hours past midnight).
+  - **Green frame** (repeated on every bar) = overlap: every location at work.
+  - **White line** = selected time; dashed line = now (only while scrubbing on the same day).
+  - Drag horizontally on any bar to scrub; snaps to 15 min; within ~7 min of now snaps back to live. Axis below the list: 00/06/12/18/24 (or 12a/6a/12p/6p).
+- Top: big selected Home time, weekday + "X h later/earlier" when scrubbing, "N of M at work".
 - **Next overlap** button: jumps to the start of the next window where everyone is at work (searches 8 days, 15-min steps). **Now** resets.
 - **List rows**: colour dot, name, phase icon (briefcase = at work, sun = day, moon = night), home icon, "X h ahead/behind", local time, weekday chip (+ "tomorrow/yesterday" if the date differs from Home).
-  - Tap row → actions: Set as home, Rename (name + 3-letter dial label), Colour (12 swatches), Working hours (own override), Remove.
-  - Swipe left → remove, with **Undo** toast (4 s). Last location can't be removed.
+  - Tap row → actions: Set as home, Rename (name + 3-letter code, shown in the options sheet title), Colour (12 swatches), Working hours (own override), Remove.
+  - Swipe left (on the row, not the bar) → remove, with **Undo** toast (4 s). Last location can't be removed.
+  - **Hold ~0.4 s, then drag up/down → reorder.** Order is saved; Home stays Home.
 - **Add location**: search sheet. Curated city list grouped by region; typing also searches every IANA time zone ("Other time zones"). Duplicate → "already in your list".
 - **Working hours** (clock icon, top right): standard start/end for everyone (default 09:00–17:00, ±30 min steppers), "Mon–Fri only" toggle (default on). Locations can override with own hours. End < start = runs past midnight (counts toward the day it started).
-- **Settings** (sliders icon, top left): 24-hour clock toggle, theme Auto/Light/Dark, reset everything.
+- **Settings** (sliders icon, top left): 24-hour clock toggle, theme Auto/Light/Dark, **Export / Import settings**, reset everything.
+  - Export: JSON file `overlap-settings-YYYY-MM-DD.json` via iOS share sheet (Save to Files / iCloud), download fallback elsewhere. Format `{app:"overlap", format:1, exported, state}`.
+  - Import: picks a JSON file, validates every field (unknown zones dropped, max 10), asks before replacing.
 
 ## Data model (localStorage key `overlap.v1`)
 ```json
@@ -42,9 +45,11 @@ Storage is per device/browser. No server, no account, no tracking.
 | `parts(zone, ms)` | Local date/time pieces via `Intl.DateTimeFormat` (cached per zone) |
 | `offsetMin(zone, ms)` | UTC offset in minutes at that instant (DST-correct) |
 | `atWork(city, ms)` | Within hours + weekday rule, incl. past-midnight shifts |
-| `runs(dayStart, pred)` | 15-min slots across Home's day → arcs for dial |
-| `drawDial()` | Builds the SVG dial (radii constants `R_*`) |
-| `renderList()` / `attachSwipe()` | Rows, tap → actions, swipe → remove |
+| `runs(dayStart, pred)` | 15-min slots across Home's day → bar segments |
+| `renderList()` | Rows + timeline bars + axis |
+| `startScrub()` | Horizontal drag on a bar → selected time |
+| `attachRowGestures()` / `beginLift()` / `moveLift()` / `endLift()` | Tap → actions, swipe → remove, long-press drag → reorder |
+| `exportSettings()` / `sanitize()` | Backup file out / validated import |
 | `nextOverlap()` | Finds next all-at-work window |
 | `PLACES` | Curated city list `[name, zone, code, region]` — add cities here |
 | `PALETTE` | 12 location colours |
@@ -61,8 +66,9 @@ Storage is per device/browser. No server, no account, no tracking.
 - Ambient light sensor colour shift and "glass" tilt/drift effect (no sensor API in iOS Safari). Replaced by Auto light/dark theme.
 - Original exact colours/radii: the APK couldn't be fully decompiled, so layout and colours are a faithful reinterpretation from strings/resources, not a pixel copy.
 
-## Ideas / backlog
-- Drag to reorder rows.
-- Share a meeting time (copy "15:00 Salzburg / 14:00 London / 09:00 NYC").
-- Per-location weekend (e.g. Fri–Sat for Dubai/Tel Aviv).
-- Export/import settings as JSON (move between phones).
+## Changelog
+- v2 (sw `overlap-v2`): timeline replaces dial; long-press reorder; export/import settings; max locations 6 → 10.
+- v1: first web rebuild (dial).
+
+## Ideas / backlog (discussed with Anja)
+- Declined for now: share a meeting time as text; per-location weekend (Fri–Sat); extra curated places (Fortaleza/Cumbuco/Puerto Vallarta/Lo de Marcos — add via search + rename; Lo de Marcos = America/Bahia_Banderas, NOT Mazatlan).

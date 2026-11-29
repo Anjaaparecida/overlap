@@ -19,18 +19,20 @@
 @font-face{font-family:Mono;src:url(fonts/mono_medium.woff2) format("woff2");font-weight:500}
 
 :root{
+  --trk-night:rgba(255,255,255,.04); --trk-day:rgba(255,255,255,.10);
   --bg:#0d0f14; --bg2:#151821; --glass:rgba(255,255,255,.06); --glass-hi:rgba(255,255,255,.10);
   --line:rgba(255,255,255,.10); --text:#eef0f5; --dim:rgba(238,240,245,.55); --faint:rgba(238,240,245,.28);
   --green:#5fe3a1; --night:rgba(0,0,0,.35); --day:rgba(255,214,120,.07); --danger:#ff6b6b;
   --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
 }
 :root[data-theme=light]{
+  --trk-night:rgba(20,30,60,.05); --trk-day:rgba(20,30,60,.11);
   --bg:#eef0f4; --bg2:#ffffff; --glass:rgba(255,255,255,.65); --glass-hi:rgba(255,255,255,.9);
   --line:rgba(10,14,25,.10); --text:#141823; --dim:rgba(20,24,35,.58); --faint:rgba(20,24,35,.30);
   --green:#17a864; --night:rgba(20,30,60,.07); --day:rgba(255,190,60,.12);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Mono,ui-monospace,Menlo,monospace;font-size:14px;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Mono,ui-monospace,Menlo,monospace;font-size:14px;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{background:radial-gradient(120% 60% at 50% 0%,var(--bg2) 0%,var(--bg) 70%) fixed}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input{font:inherit;color:inherit}
@@ -44,29 +46,46 @@ header .title{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font
 .iconbtn:active{transform:scale(.94)}
 .hdr-actions{display:flex;gap:8px}
 
-/* dial */
-.dialwrap{position:relative;width:100%;aspect-ratio:1/1;max-width:400px;margin:0 auto;touch-action:none}
-#dial{width:100%;height:100%;display:block}
-.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
-.center .t{font-size:clamp(44px,15vw,64px);line-height:1;font-weight:500;letter-spacing:.02em}
-.center .ap{font-size:13px;color:var(--dim);margin-top:4px;letter-spacing:.1em}
-.center .sub{font-size:12px;color:var(--dim);margin-top:10px}
-.center .cnt{font-size:12px;margin-top:4px;color:var(--green)}
-.center .cnt.none{color:var(--faint)}
-.dialctl{display:flex;justify-content:center;gap:10px;margin-top:-4px}
+/* hero */
+.hero{text-align:center;padding:4px 0 0}
+.hero .t{font-size:clamp(52px,17vw,72px);line-height:1;font-weight:500;letter-spacing:.02em}
+.hero .ap{font-size:13px;color:var(--dim);margin-top:4px;letter-spacing:.1em;min-height:4px}
+.hero .sub{font-size:12px;color:var(--dim);margin-top:8px}
+.hero .cnt{font-size:12px;margin-top:4px;color:var(--green)}
+.hero .cnt.none{color:var(--faint)}
+.dialctl{display:flex;justify-content:center;gap:10px}
 .pill{height:36px;padding:0 14px;border-radius:18px;display:inline-flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);font-size:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .pill svg.i{width:16px;height:16px}
 .pill.hidden{visibility:hidden}
 .pill:active{transform:scale(.96)}
+
+/* timeline */
+.tlhit{position:relative;padding:10px 0 4px;touch-action:none;cursor:ew-resize}
+.tl{position:relative;height:14px;border-radius:4px;background:var(--trk-night)}
+.tl .ts{position:absolute;top:0;bottom:0}
+.tl .day{background:var(--trk-day)}
+.tl .work{background:var(--c);border-radius:3px;opacity:.92}
+.tl .grid{position:absolute;top:0;bottom:0;width:1px;background:var(--bg);opacity:.55}
+.tl .ov{position:absolute;top:-4px;bottom:-4px;border:1.5px solid var(--green);border-radius:5px;background:color-mix(in srgb,var(--green) 16%,transparent);pointer-events:none}
+.tl .nowm{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--dim);margin-left:-.75px}
+.tl .sel{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:var(--text);border-radius:1px;box-shadow:0 0 0 1.5px var(--bg)}
+.axis{position:relative;height:14px;margin:-2px 15px 0;font-size:10px;color:var(--faint)}
+.axis span{position:absolute;top:0;transform:translateX(-50%)}
+.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.axcap{font-size:11px;color:var(--faint);text-align:center;margin-top:2px}
 
 /* rows */
 .list{display:flex;flex-direction:column;gap:8px}
 .rowwrap{position:relative;border-radius:16px;overflow:hidden}
 .rowdel{position:absolute;inset:0;opacity:0;transition:opacity .15s;background:var(--danger);display:flex;align-items:center;justify-content:flex-end;padding-right:22px;color:#fff;border-radius:16px}
 .rowwrap.swiping .rowdel{opacity:1}
-.row{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s ease;touch-action:pan-y}
+.row{position:relative;padding:12px 14px 10px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s ease;touch-action:pan-y}
 .row.home{background:var(--glass-hi);border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
 .row.dragging{transition:none}
+.rtop{display:flex;align-items:center;gap:12px}
+.rowwrap{transition:transform .2s ease}
+.rowwrap.lifting{transition:none;z-index:5;overflow:visible}
+.rowwrap.lifting .row{transform:scale(1.03);box-shadow:0 14px 32px rgba(0,0,0,.4);background:var(--glass-hi)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 10px color-mix(in srgb,var(--c) 60%,transparent)}
 .rmain{flex:1;min-width:0}
 .rname{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
@@ -142,14 +161,11 @@ header .title{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font
     </div>
   </header>
 
-  <div class="dialwrap" id="dialwrap">
-    <svg id="dial" viewBox="0 0 400 400" aria-label="24 hour dial"></svg>
-    <div class="center">
-      <div class="t pix" id="cTime">--:--</div>
-      <div class="ap" id="cAp"></div>
-      <div class="sub" id="cSub"></div>
-      <div class="cnt" id="cCnt"></div>
-    </div>
+  <div class="hero">
+    <div class="t pix" id="cTime">--:--</div>
+    <div class="ap" id="cAp"></div>
+    <div class="sub" id="cSub"></div>
+    <div class="cnt" id="cCnt"></div>
   </div>
   <div class="dialctl">
     <button class="pill" id="btnOverlap"><svg class="i"><use href="#i-sparkles"/></svg><span>Next overlap</span></button>
@@ -162,6 +178,7 @@ header .title{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetContent" style="display:flex;flex-direction:column;min-height:0;flex:1"></div></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
 
 <svg width="0" height="0" style="position:absolute">
@@ -178,6 +195,8 @@ header .title{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
   <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
 </svg>
 
@@ -190,7 +209,7 @@ header .title{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font
 
 // ---------- config ----------
 const MAX_CITIES = 6;
-const SNAP_MIN = 15;            // dial drag snaps to 15 min
+const SNAP_MIN = 15;            // timeline drag snaps to 15 min
 const OVERLAP_STEP_MIN = 15;    // resolution for overlap search
 const DAYLIGHT_START_MIN = 6*60, DAYLIGHT_END_MIN = 18*60;
 const DEFAULT_WORK = {start: 9*60, end: 17*60, weekdaysOnly: true};
@@ -295,23 +314,8 @@ let now = Date.now();
 const home = () => state.cities[state.home] || state.cities[0];
 const viewMs = () => now + offsetMs;
 
-// ---------- dial ----------
-const NS = "http://www.w3.org/2000/svg";
-const dialEl = document.getElementById("dial");
-const CX=200, CY=200;
-const R_OUTER=192, R_TICKS=184, R_LABEL=163, R_BAND_OUT=148, R_BAND_IN=136, R_CITY_OUTER=130, R_KNOB=142, R_INNER_DISC=100;
-function pol(r, deg){ const a=(deg-90)*Math.PI/180; return [CX+r*Math.cos(a), CY+r*Math.sin(a)]; }
-function arcPath(r, d0, d1){
-  if(d1-d0>=359.99){ return `M ${CX} ${CY-r} A ${r} ${r} 0 1 1 ${CX-0.01} ${CY-r}`; }
-  const [x0,y0]=pol(r,d0),[x1,y1]=pol(r,d1); return `M ${x0} ${y0} A ${r} ${r} 0 ${d1-d0>180?1:0} 1 ${x1} ${y1}`;
-}
-function ringSeg(r0, r1, d0, d1){
-  const [a,b]=pol(r1,d0),[c,d]=pol(r1,d1),[e,f]=pol(r0,d1),[g,h]=pol(r0,d0), L = d1-d0>180?1:0;
-  return `M ${a} ${b} A ${r1} ${r1} 0 ${L} 1 ${c} ${d} L ${e} ${f} A ${r0} ${r0} 0 ${L} 0 ${g} ${h} Z`;
-}
-function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); (parent||dialEl).appendChild(e); return e; }
-function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-// slots over the home day containing ms: returns runs [startMin,endMin) where pred true
+// ---------- timeline helpers ----------
+// 15-min runs over the Home day starting at dayStart where pred(ms) is true → [[startMin,endMin], ...]
 function runs(dayStart, pred){
   const out=[]; let cur=null;
   for(let m=0;m<1440;m+=OVERLAP_STEP_MIN){
@@ -320,93 +324,37 @@ function runs(dayStart, pred){
   }
   if(cur!==null) out.push([cur,1440]); return out;
 }
-function drawDial(){
-  dialEl.innerHTML="";
-  const H = home(); if(!H) return;
-  const vms = viewMs(), hp = parts(H.zone, vms), dayStart = startOfDay(H.zone, vms);
-  const text = cssv("--text"), dim = cssv("--dim"), faint = cssv("--faint"), line = cssv("--line"), green = cssv("--green");
+const pct = m => (m/1440*100).toFixed(3)+"%";
+function isDaylight(c, ms){ const m=parts(c.zone,ms).min; return m>=DAYLIGHT_START_MIN && m<DAYLIGHT_END_MIN; }
+let interacting = false;   // true while scrubbing / dragging rows (pauses auto re-render)
 
-  // background disc + day/night
-  el("circle",{cx:CX,cy:CY,r:R_OUTER,fill:cssv("--glass"),stroke:line});
-  el("path",{d:ringSeg(R_INNER_DISC,R_OUTER-1,DAYLIGHT_START_MIN/4,DAYLIGHT_END_MIN/4),fill:cssv("--day")});
-  el("path",{d:ringSeg(R_INNER_DISC,R_OUTER-1,DAYLIGHT_END_MIN/4,360),fill:cssv("--night")});
-  el("path",{d:ringSeg(R_INNER_DISC,R_OUTER-1,0,DAYLIGHT_START_MIN/4),fill:cssv("--night")});
-
-  // ticks
-  for(let h=0;h<24;h++){
-    const major = h%6===0, [x0,y0]=pol(R_TICKS,h*15), [x1,y1]=pol(R_TICKS-(major?10:5),h*15);
-    el("line",{x1:x0,y1:y0,x2:x1,y2:y1,stroke:major?dim:faint,"stroke-width":major?2:1.2,"stroke-linecap":"round"});
-  }
-  for(let q=0;q<96;q++){ if(q%4===0) continue; const [x,y]=pol(R_TICKS-1,q*3.75); el("circle",{cx:x,cy:y,r:.7,fill:faint}); }
-  const labels = state.h24 ? ["00","06","12","18"] : ["12 AM","6 AM","Noon","6 PM"];
-  labels.forEach((t,i)=>{ const [x,y]=pol(i%2? R_TICKS-16 : R_LABEL,i*90); const tx=el("text",{x,y,fill:dim,"font-size":12,"text-anchor":["middle","end","middle","start"][i],"dominant-baseline":"central","font-family":"Bitcount, Mono, monospace"}); tx.textContent=t; });
-
-  // per-city work arcs (thin concentric rings)
-  const n = state.cities.length, gap = Math.min(6, (R_CITY_OUTER-R_INNER_DISC-6)/Math.max(n,1));
-  state.cities.forEach((c,i)=>{
-    const r = R_CITY_OUTER - i*gap;
-    el("circle",{cx:CX,cy:CY,r,fill:"none",stroke:line,"stroke-width":1});
-    for(const [a,b] of runs(dayStart, ms=>atWork(c,ms))) el("path",{d:arcPath(r,a/4,b/4),fill:"none",stroke:c.color,"stroke-width":Math.max(2.5,gap-2.5),"stroke-linecap":"round",opacity:.9});
-  });
-
-  // overlap band
-  el("path",{d:ringSeg(R_BAND_IN,R_BAND_OUT,0,359.999),fill:line,opacity:.5});
-  for(const [a,b] of runs(dayStart, allAtWork)) el("path",{d:ringSeg(R_BAND_IN,R_BAND_OUT,a/4,b/4),fill:green});
-
-  // trail from now to selected
-  if(offsetMs!==0){
-    const nowMin = parts(H.zone, now).min, selMin = hp.min;
-    let d0 = nowMin/4, sweep = offsetMs/60000/4;
-    const s = Math.max(-359.9, Math.min(359.9, sweep));
-    const [a0,a1] = s>=0 ? [d0, d0+s] : [d0+s, d0];
-    el("path",{d:arcPath(R_KNOB+14,a0,a1).replace(/NaN/g,"0"),fill:"none",stroke:text,"stroke-width":2,opacity:.35,"stroke-dasharray":"2 4","stroke-linecap":"round"});
-    const [nx,ny]=pol(R_KNOB+14,d0); el("circle",{cx:nx,cy:ny,r:3,fill:dim});
-  }
-
-  // city markers at their own local time position (dot on outer ring)
-  state.cities.forEach((c,i)=>{
-    if(i===state.home) return;
-    const m = parts(c.zone, vms).min, [x,y]=pol(R_OUTER-2, m/4);
-    el("circle",{cx:x,cy:y,r:4.5,fill:c.color,stroke:cssv("--bg"),"stroke-width":1.5});
-  });
-
-  // handle + knob at selected home time
-  const deg = hp.min/4, [hx,hy]=pol(R_KNOB,deg), [lx,ly]=pol(R_INNER_DISC+4,deg);
-  el("line",{x1:lx,y1:ly,x2:hx,y2:hy,stroke:text,"stroke-width":1.5,opacity:.5});
-  el("circle",{cx:hx,cy:hy,r:13,fill:H.color,stroke:cssv("--bg"),"stroke-width":3});
-  const kt=el("text",{x:hx,y:hy+.5,fill:"#0d0f14","font-size":8.5,"font-weight":500,"text-anchor":"middle","dominant-baseline":"central","font-family":"Mono, monospace"}); kt.textContent=H.code.slice(0,3);
+// scrub: drag horizontally on any bar to pick a time in the shown Home day (snaps to 15 min)
+function startScrub(e, hit){
+  e.preventDefault(); interacting = true;
+  const H = home(), dayStart = startOfDay(H.zone, viewMs());
+  const r = hit.getBoundingClientRect();   // measure once: rows are rebuilt while dragging
+  const move = ev => {
+    let m = Math.round(((ev.clientX - r.left)/r.width*1440)/SNAP_MIN)*SNAP_MIN;
+    m = Math.max(0, Math.min(1440-SNAP_MIN, m));
+    let off = dayStart + m*60000 - now;
+    if(Math.abs(off) < SNAP_MIN*30000) off = 0;      // close to now → snap back to live
+    if(off !== offsetMs){ offsetMs = off; render(); }
+  };
+  const up = () => { interacting=false; window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); };
+  window.addEventListener("pointermove",move); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up);
+  move(e);
 }
-
-// dial interaction: drag knob around to scrub (snaps to 15 min)
-(function(){
-  const wrap = document.getElementById("dialwrap");
-  let dragging=false, lastDeg=null, acc=0, baseOffset=0;
-  function degOf(e){ const r=wrap.getBoundingClientRect(), x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2; return {deg:(Math.atan2(y,x)*180/Math.PI+90+360)%360, rad:Math.hypot(x,y)/(r.width/2)}; }
-  wrap.addEventListener("pointerdown",e=>{
-    const d=degOf(e); if(d.rad<0.45 || d.rad>1.02) return;
-    dragging=true; lastDeg=d.deg; acc=0; baseOffset=offsetMs;
-    // tap on ring jumps directly to that time (shortest direction)
-    const H=home(), cur=parts(H.zone,viewMs()).min/4; let delta=d.deg-cur; if(delta>180)delta-=360; if(delta<-180)delta+=360;
-    acc = delta; apply(); wrap.setPointerCapture(e.pointerId); e.preventDefault();
-  });
-  wrap.addEventListener("pointermove",e=>{ if(!dragging) return; const d=degOf(e).deg; let dd=d-lastDeg; if(dd>180)dd-=360; if(dd<-180)dd+=360; acc+=dd; lastDeg=d; apply(); });
-  const end=()=>{ dragging=false; };
-  wrap.addEventListener("pointerup",end); wrap.addEventListener("pointercancel",end);
-  function apply(){
-    const raw = baseOffset + acc*4*60000; // 1 deg = 4 min
-    const target = now + raw, snap = SNAP_MIN*60000;
-    const snapped = Math.round(target/snap)*snap;
-    offsetMs = Math.abs(raw) < snap/2 ? 0 : snapped - now;
-    render();
-  }
-})();
 
 // ---------- list ----------
 const listEl = document.getElementById("list");
 const PHASE_ICON = {WORK:"i-brief", DAY:"i-sun", NIGHT:"i-moon"};
-function phaseOf(c, ms){ if(atWork(c,ms)) return "WORK"; const m=parts(c.zone,ms).min; return (m>=DAYLIGHT_START_MIN && m<DAYLIGHT_END_MIN) ? "DAY" : "NIGHT"; }
+function phaseOf(c, ms){ if(atWork(c,ms)) return "WORK"; return isDaylight(c,ms) ? "DAY" : "NIGHT"; }
 function renderList(){
   const H = home(), vms = viewMs(), hp = parts(H.zone, vms), hOff = offsetMin(H.zone, vms);
+  const dayStart = startOfDay(H.zone, vms);
+  const selMin = hp.min, nowSameDay = parts(H.zone, now).dayKey === hp.dayKey, nowMin = parts(H.zone, now).min;
+  const ovHTML = runs(dayStart, allAtWork).map(([a,b])=>`<div class="ov" style="left:${pct(a)};width:${pct(b-a)}"></div>`).join("");
+  const grid = [360,720,1080].map(m=>`<div class="grid" style="left:${pct(m)}"></div>`).join("");
   listEl.innerHTML = "";
   state.cities.forEach((c,i)=>{
     const p = parts(c.zone, vms), f = fmtTime(p.min), ph = phaseOf(c, vms), isHome = i===state.home;
@@ -414,41 +362,101 @@ function renderList(){
     const dayDiff = p.dayKey===hp.dayKey ? "" : (p.dayKey>hp.dayKey ? "tomorrow" : "yesterday");
     const h = hoursFor(c);
     const sub = isHome ? `Home · ${ph==="WORK"?'<span class="work">at work</span>':fmtMin(h.start)+"–"+fmtMin(h.end)}` : `${fmtDiff(diff)}${ph==="WORK"?' · <span class="work">at work</span>':""}`;
-    const wrap = document.createElement("div"); wrap.className="rowwrap";
+    const day = runs(dayStart, ms=>isDaylight(c,ms)).map(([a,b])=>`<div class="ts day" style="left:${pct(a)};width:${pct(b-a)}"></div>`).join("");
+    const work = runs(dayStart, ms=>atWork(c,ms)).map(([a,b])=>`<div class="ts work" style="left:${pct(a)};width:${pct(b-a)}"></div>`).join("");
+    const wrap = document.createElement("div"); wrap.className="rowwrap"; wrap.dataset.i=i;
     wrap.innerHTML = `<div class="rowdel"><svg class="i"><use href="#i-trash"/></svg></div>
-      <div class="row ${isHome?"home":""}" style="--c:${c.color}" data-i="${i}">
-        <span class="dot"></span>
-        <div class="rmain"><div class="rname">${esc(c.name)} <svg class="i"><use href="#${PHASE_ICON[ph]}"/></svg>${isHome?'<svg class="i"><use href="#i-home"/></svg>':""}</div><div class="rsub">${sub}</div></div>
-        <div class="rtime"><div><span class="t pix">${f.t}</span>${f.ap?`<span class="ap">${f.ap}</span>`:""}</div><span class="chip ${dayDiff?"":"off"}">${dayDiff ? p.wd+" · "+dayDiff : p.wd}</span></div>
+      <div class="row ${isHome?"home":""}" style="--c:${c.color}">
+        <div class="rtop">
+          <span class="dot"></span>
+          <div class="rmain"><div class="rname">${esc(c.name)} <svg class="i"><use href="#${PHASE_ICON[ph]}"/></svg>${isHome?'<svg class="i"><use href="#i-home"/></svg>':""}</div><div class="rsub">${sub}</div></div>
+          <div class="rtime"><div><span class="t pix">${f.t}</span>${f.ap?`<span class="ap">${f.ap}</span>`:""}</div><span class="chip ${dayDiff?"":"off"}">${dayDiff ? p.wd+" · "+dayDiff : p.wd}</span></div>
+        </div>
+        <div class="tlhit"><div class="tl">${day}${work}${grid}${ovHTML}${offsetMs!==0&&nowSameDay?`<div class="nowm" style="left:${pct(nowMin)}"></div>`:""}<div class="sel" style="left:${pct(selMin)}"></div></div></div>
       </div>`;
     listEl.appendChild(wrap);
-    attachSwipe(wrap.querySelector(".row"), i);
+    attachRowGestures(wrap, i);
   });
+  const ax = state.h24 ? ["00","06","12","18","24"] : ["12a","6a","12p","6p","12a"];
+  const axis = document.createElement("div"); axis.className="axis";
+  axis.innerHTML = ax.map((t,k)=>`<span style="left:${k*25}%">${t}</span>`).join("");
+  listEl.appendChild(axis);
+  const cap = document.createElement("div"); cap.className="axcap"; cap.textContent = `${H.name} time · drag a bar to change the time`;
+  listEl.appendChild(cap);
   if(state.cities.length < MAX_CITIES){
     const add = document.createElement("button"); add.className="addrow"; add.innerHTML=`<svg class="i"><use href="#i-plus"/></svg> Add location`;
     add.onclick = showAdd; listEl.appendChild(add);
   }
-  document.getElementById("foot").textContent = state.cities.length>=MAX_CITIES ? "Up to 6 locations" : "Tap a location for options · swipe left to remove";
+  document.getElementById("foot").textContent = (state.cities.length>=MAX_CITIES ? "Up to 6 locations · " : "") + "Tap: options · Hold & drag: reorder · Swipe left: remove";
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
 
-function attachSwipe(row, i){
-  let x0=null, y0=null, dx=0, moved=false, locked=null;
-  row.addEventListener("pointerdown",e=>{ x0=e.clientX; y0=e.clientY; dx=0; moved=false; locked=null; });
-  row.addEventListener("pointermove",e=>{
-    if(x0===null) return; const ddx=e.clientX-x0, ddy=e.clientY-y0;
-    if(locked===null && (Math.abs(ddx)>8||Math.abs(ddy)>8)) locked = Math.abs(ddx)>Math.abs(ddy) ? "x":"y";
-    if(locked!=="x") return; moved=true; dx=Math.min(0,ddx); row.classList.add("dragging"); row.parentNode.classList.add("swiping"); row.style.transform=`translateX(${dx}px)`; row.setPointerCapture(e.pointerId);
+// Row gestures: tap → actions · horizontal swipe left → remove · long-press then drag → reorder · drag on bar → scrub
+let lifted = null;   // reorder state while a row is lifted
+document.addEventListener("touchmove", e => { if(lifted) e.preventDefault(); }, {passive:false});
+document.addEventListener("contextmenu", e => { if(e.target.closest && e.target.closest(".rowwrap")) e.preventDefault(); });
+function attachRowGestures(wrap, i){
+  const row = wrap.querySelector(".row"), hit = wrap.querySelector(".tlhit");
+  let x0=null, y0=null, dx=0, mode=null, timer=null, suppressClick=false;
+  hit.addEventListener("pointerdown", e => { suppressClick = true; startScrub(e, hit); });
+  row.addEventListener("pointerdown", e => {
+    if(e.target.closest(".tlhit")) return;
+    x0=e.clientX; y0=e.clientY; dx=0; mode=null; suppressClick=false;
+    clearTimeout(timer);
+    timer = setTimeout(()=>{ if(mode===null && state.cities.length>1){ mode="lift"; beginLift(wrap, i, y0, e.pointerId); } }, 420);
   });
-  const end=()=>{
-    if(x0===null) return; row.classList.remove("dragging");
-    if(moved && dx < -row.offsetWidth*0.35 && state.cities.length>1){ row.style.transform=`translateX(-110%)`; setTimeout(()=>removeCity(i),200); }
-    else { row.style.transform=""; setTimeout(()=>row.parentNode.classList.remove("swiping"),250); }
-    suppressClick = moved; x0=null;
+  row.addEventListener("pointermove", e => {
+    if(x0===null) return;
+    const ddx=e.clientX-x0, ddy=e.clientY-y0;
+    if(mode==="lift"){ moveLift(e.clientY); return; }
+    if(mode===null && (Math.abs(ddx)>8||Math.abs(ddy)>8)){ clearTimeout(timer); mode = Math.abs(ddx)>Math.abs(ddy) ? "swipe" : "scroll"; }
+    if(mode!=="swipe") return;
+    interacting = true; dx=Math.min(0,ddx); row.classList.add("dragging"); wrap.classList.add("swiping"); row.style.transform=`translateX(${dx}px)`;
+    try{ row.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  const end = () => {
+    clearTimeout(timer);
+    if(x0===null) return;
+    if(mode==="lift"){ suppressClick=true; endLift(); }
+    else if(mode==="swipe"){
+      suppressClick=true; row.classList.remove("dragging"); interacting=false;
+      if(dx < -row.offsetWidth*0.35 && state.cities.length>1){ row.style.transform="translateX(-110%)"; setTimeout(()=>removeCity(i),200); }
+      else { row.style.transform=""; setTimeout(()=>wrap.classList.remove("swiping"),250); }
+    }
+    x0=null; mode=null;
   };
-  let suppressClick=false;
-  row.addEventListener("click",()=>{ if(suppressClick){ suppressClick=false; return; } showActions(i); });
-  row.addEventListener("pointerup",end); row.addEventListener("pointercancel",()=>{ row.style.transform=""; x0=null; });
+  row.addEventListener("pointerup", end);
+  row.addEventListener("pointercancel", () => { clearTimeout(timer); if(mode==="lift") endLift(); else { row.style.transform=""; wrap.classList.remove("swiping"); } interacting=false; x0=null; mode=null; });
+  row.addEventListener("click", e => { if(suppressClick || e.target.closest(".tlhit")){ suppressClick=false; return; } showActions(i); });
+}
+function beginLift(wrap, i, y0, pid){
+  interacting = true;
+  const wraps = [...listEl.querySelectorAll(".rowwrap")];
+  const step = wraps.length>1 ? wraps[1].getBoundingClientRect().top - wraps[0].getBoundingClientRect().top : wrap.offsetHeight+8;
+  lifted = {wrap, from:i, to:i, y0, step, wraps};
+  wrap.classList.add("lifting");
+  try{ wrap.querySelector(".row").setPointerCapture(pid); }catch(_){}
+  if(navigator.vibrate) navigator.vibrate(10);
+}
+function moveLift(y){
+  const L = lifted; if(!L) return;
+  const dy = y - L.y0; L.wrap.style.transform = `translateY(${dy}px)`;
+  L.to = Math.max(0, Math.min(L.wraps.length-1, L.from + Math.round(dy/L.step)));
+  L.wraps.forEach((w,j)=>{ if(w===L.wrap) return;
+    let shift = 0;
+    if(L.to>L.from && j>L.from && j<=L.to) shift = -L.step;
+    if(L.to<L.from && j<L.from && j>=L.to) shift = L.step;
+    w.style.transform = shift ? `translateY(${shift}px)` : "";
+  });
+}
+function endLift(){
+  const L = lifted; lifted = null; interacting = false; if(!L) return;
+  if(L.to !== L.from){
+    const homeCity = state.cities[state.home];
+    const [c] = state.cities.splice(L.from,1); state.cities.splice(L.to,0,c);
+    state.home = state.cities.indexOf(homeCity); save();
+  }
+  render();
 }
 
 // ---------- mutations ----------
@@ -503,7 +511,7 @@ function showRename(i){
   const c = state.cities[i];
   openSheet(`<h3>Rename location</h3><div class="sbody">
     <div class="field"><label>Name</label><input id="rnName" value="${esc(c.name)}" maxlength="24"></div>
-    <div class="field"><label>Short label on the dial</label><input id="rnCode" value="${esc(c.code)}" maxlength="3" style="text-transform:uppercase"></div>
+    <div class="field"><label>Short code (3 letters)</label><input id="rnCode" value="${esc(c.code)}" maxlength="3" style="text-transform:uppercase"></div>
     <div class="btns"><button class="btn" id="rnCancel">Cancel</button><button class="btn primary" id="rnSave">Save</button></div></div>`);
   document.getElementById("rnCancel").onclick=closeSheet;
   document.getElementById("rnSave").onclick=()=>{
@@ -555,13 +563,55 @@ function showSettings(){
   openSheet(`<h3>Settings</h3><div class="sbody">
     <div class="hrow"><div class="lbl">24-hour clock</div><button class="toggle ${state.h24?"on":""}" id="t24"></button></div>
     <div class="hrow"><div class="lbl">Theme</div><div class="seg" id="segTheme">${["auto","light","dark"].map(t=>`<button data-t="${t}" class="${state.theme===t?"on":""}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div></div>
-    <div class="note">Install on iPhone: open in Safari → Share → Add to Home Screen. Settings are stored on this device only.</div>
+    <div class="region">Backup</div>
+    <button class="act" id="btnExport"><svg class="i"><use href="#i-download"/></svg>Export settings</button>
+    <button class="act" id="btnImport"><svg class="i"><use href="#i-upload"/></svg>Import settings</button>
+    <div class="note">Settings live only on this device. Export saves a small file (e.g. to Files or iCloud) that you can import on a new phone. Install: Safari → Share → Add to Home Screen.</div>
     <button class="act danger" id="resetAll"><svg class="i"><use href="#i-reset"/></svg>Reset everything</button>
   </div>`);
   document.getElementById("t24").onclick=e=>{ state.h24=!state.h24; e.currentTarget.classList.toggle("on",state.h24); save(); render(); };
   sc.querySelectorAll("#segTheme button").forEach(b=>b.onclick=()=>{ state.theme=b.dataset.t; save(); applyTheme(); sc.querySelectorAll("#segTheme button").forEach(x=>x.classList.toggle("on",x===b)); render(); });
+  document.getElementById("btnExport").onclick=exportSettings;
+  document.getElementById("btnImport").onclick=()=>document.getElementById("importFile").click();
   document.getElementById("resetAll").onclick=()=>{ if(confirm("Reset all locations and settings?")){ state=defaultState(); offsetMs=0; save(); applyTheme(); closeSheet(); render(); } };
 }
+
+// ---------- backup (export / import) ----------
+async function exportSettings(){
+  const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const json = JSON.stringify({app:"overlap", format:1, exported:d.toISOString(), state}, null, 2);
+  const name = `overlap-settings-${stamp}.json`;
+  const file = new File([json], name, {type:"application/json"});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"Overlap settings"}); return; }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast("Settings exported");
+}
+function validZone(z){ try{ new Intl.DateTimeFormat("en-US",{timeZone:z}); return true; }catch(e){ return false; } }
+const okMin = v => Number.isInteger(v) && v>=0 && v<1440;
+function sanitize(raw){
+  const src = raw && raw.state ? raw.state : raw;
+  if(!src || !Array.isArray(src.cities)) throw new Error("not an Overlap settings file");
+  const cities = src.cities.filter(c=>c && typeof c.name==="string" && typeof c.zone==="string" && validZone(c.zone)).slice(0,MAX_CITIES)
+    .map((c,i)=>({ name:c.name.slice(0,24), zone:c.zone, code:(typeof c.code==="string"&&c.code?c.code:makeCode(c.name)).toUpperCase().slice(0,3),
+      color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:PALETTE[i%PALETTE.length],
+      hours:c.hours&&okMin(c.hours.start)&&okMin(c.hours.end)?{start:c.hours.start,end:c.hours.end}:null }));
+  if(!cities.length) throw new Error("no valid locations in file");
+  const w = src.work||{};
+  return { cities, home: Number.isInteger(src.home)&&src.home>=0&&src.home<cities.length?src.home:0,
+    work:{start:okMin(w.start)?w.start:DEFAULT_WORK.start, end:okMin(w.end)?w.end:DEFAULT_WORK.end, weekdaysOnly: typeof w.weekdaysOnly==="boolean"?w.weekdaysOnly:true},
+    h24: typeof src.h24==="boolean"?src.h24:true, theme:["auto","light","dark"].includes(src.theme)?src.theme:"auto" };
+}
+document.getElementById("importFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if(!f) return;
+  try{
+    const next = sanitize(JSON.parse(await f.text()));
+    if(!confirm(`Replace your current locations and settings with ${next.cities.length} location(s) from this file?`)) return;
+    state = next; offsetMs = 0; save(); applyTheme(); closeSheet(); render(); toast("Settings imported");
+  }catch(err){ toast("Import failed: " + (err.message||"invalid file")); }
+});
 
 // add location
 let allZones = null;
@@ -609,7 +659,7 @@ function renderCenter(){
   cnt.className = "cnt" + (n===0?" none":"");
   document.getElementById("btnReset").classList.toggle("hidden", offsetMs===0);
 }
-function render(){ drawDial(); renderCenter(); renderList(); }
+function render(){ renderCenter(); renderList(); }
 
 function nextOverlap(){
   // find next start of an all-at-work window after current view (up to 8 days)
@@ -630,7 +680,7 @@ mq.addEventListener && mq.addEventListener("change",()=>{ applyTheme(); render()
 applyTheme();
 
 // tick: keep "now" fresh; scrub offset stays relative
-function tick(){ const prevMin = Math.floor(now/60000); now = Date.now(); if(Math.floor(now/60000)!==prevMin) render(); }
+function tick(){ const prevMin = Math.floor(now/60000); now = Date.now(); if(Math.floor(now/60000)!==prevMin && !interacting) render(); }
 render(); setInterval(tick, 5000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ now=Date.now(); render(); } });
 document.fonts && document.fonts.ready.then(render);
